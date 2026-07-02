@@ -347,7 +347,8 @@ Third-party components and reference data are attributed in [`NOTICE`](NOTICE); 
 data-governance policy is in [`PRIVACY.md`](PRIVACY.md); medical and liability disclaimers are in
 [`DISCLAIMER.md`](DISCLAIMER.md); security reporting is described in [`SECURITY.md`](SECURITY.md);
 release & promotion runbook (dev → public, rollback) is in [`docs/RELEASE.md`](docs/RELEASE.md);
-incident response is in [`docs/INCIDENT-RESPONSE.md`](docs/INCIDENT-RESPONSE.md).
+incident response is in [`docs/INCIDENT-RESPONSE.md`](docs/INCIDENT-RESPONSE.md);
+support & feedback are in [`SUPPORT.md`](SUPPORT.md).
 
 ## ❤️ Acknowledgments
 
