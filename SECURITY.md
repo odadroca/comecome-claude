@@ -33,6 +33,8 @@ data only.
 - **Coordinated disclosure:** we will agree a timeline with you and ask that you allow time
   to patch before any public disclosure.
 
+Once a report is triaged, incidents are handled per [docs/INCIDENT-RESPONSE.md](docs/INCIDENT-RESPONSE.md) — severity classification, breach disclosure, and post-incident review.
+
 ## Scope
 
 **In scope:** the application code (PIN/auth handling, sessions, CSRF, brute-force
