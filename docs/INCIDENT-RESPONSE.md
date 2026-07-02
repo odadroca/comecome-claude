@@ -18,7 +18,7 @@
 ## 1. Severity levels
 | Level | Definition | Clock |
 |---|---|---|
-| **SEV1** | Confirmed **breach/exposure of special-category data** (children's health) · **irreversible data loss/corruption** · **safeguarding-signal failure** (A4 distress detection broken, or a child's self-reported distress not surfaced to their guardian). | Incident clock starts immediately; a SEV1 **breach** starts the **GDPR 72-hour** notification clock for the controller. |
+| **SEV1** | Confirmed **breach/exposure of special-category data** (children's health) · **irreversible data loss/corruption** · **safeguarding-signal failure** (A4 distress detection broken, or a child's self-reported distress not surfaced to their guardian). | Incident clock starts immediately; a SEV1 **personal-data breach — including data loss/corruption (Art 4(12))** — triggers the **GDPR** risk assessment and, where notification is required, the **72-hour** clock for the controller. |
 | **SEV2** | **Availability / auth / integrity** broken with **no data exposure** — app down, login broken, PIN brute-force throttle bypassed, CSRF/session regression, a migration fails but data is intact. | Fix promptly; no disclosure clock. |
 | **SEV3** | **Minor / cosmetic / single-user**, no safety or data impact. | Normal backlog. |
 
@@ -30,7 +30,7 @@
 2. **Classify severity** (§1).
 3. **Contain** — stop the bleeding. Roll back per [RELEASE.md](RELEASE.md) §4 if a bad release is implicated; for SEV1 **data loss/corruption, restore from the pre-incident backup** ([DEPLOYMENT.md](DEPLOYMENT.md) §4). For a suspected active breach, take the instance offline before further steps.
 4. **Assess data impact** — what data, whose, how many records; note whether special-category data (children's health) is involved.
-5. **Disclose if required** — for a SEV1 **breach**, run §4. Safeguarding failures: also §3.
+5. **Disclose if required** — a SEV1 **breach — including data loss or corruption** (GDPR Art 4(12), not only exposure) — enters the §4 risk assessment / 72h notification decision. Safeguarding failures: also §3.
 6. **Communicate** — §6.
 7. **Resolve & release** — ship the fix ([RELEASE.md](RELEASE.md)); issue an advisory ([SECURITY.md](../SECURITY.md)) for security issues.
 8. **Post-incident review** — §7.
@@ -45,6 +45,8 @@ If the A4 distress-detection path is broken or a child's flagged distress was no
 > **The controller runs this** (maintainer for the maintainer's instance; each self-hoster for theirs).
 > Wording marked `[A2: …]` awaits counsel review (parked) — the procedure + template ship now; fill the
 > blanks before a real disclosure.
+
+**A "personal-data breach" (GDPR Art 4(12)) covers destruction, loss, and alteration — not only unauthorised disclosure/access.** So a SEV1 **data-loss or corruption** incident (even with no evidence of exposure) still enters this procedure — the assessment may conclude "no notification needed," but it is **not skipped**.
 
 - **Assess risk to individuals.** If the breach is unlikely to risk individuals' rights and freedoms, document why; you may not need to notify. Otherwise:
 - **Notify the supervisory authority within 72 hours** of becoming aware — `[A2: supervisory authority — e.g. Portugal's CNPD for the maintainer's instance; each self-hoster's own DPA]`.
@@ -63,7 +65,7 @@ If the A4 distress-detection path is broken or a child's flagged distress was no
 **You are the data controller for your instance.** If your ComeCome instance is breached or loses data:
 1. **Contain** — take the instance offline; if a bad update is implicated, roll back ([RELEASE.md](RELEASE.md) §4) and restore your backup ([DEPLOYMENT.md](DEPLOYMENT.md) §4).
 2. **Classify** (§1) and **assess data impact** (§2 step 4).
-3. If special-category data was exposed, **you** handle GDPR notification (§4) with **your** supervisory authority — the project cannot do this for you. Adapt the §4.1 template.
+3. If special-category data was **exposed, lost, corrupted, or altered** — all are personal-data breaches under **GDPR Art 4(12)**, not only exposure — **you** run the §4 risk assessment / notification decision with **your** supervisory authority; the project cannot do this for you. Adapt the §4.1 template.
 4. If the cause looks like a flaw in ComeCome itself, **report it via [SECURITY.md](../SECURITY.md)** so a fix + advisory can protect other operators.
 
 ## 6. Communications
