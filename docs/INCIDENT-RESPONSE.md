@@ -70,7 +70,7 @@ If the A4 distress-detection path is broken or a child's flagged distress was no
 
 ## 6. Communications
 - **Security issues → GitHub Security Advisories** (per [SECURITY.md](../SECURITY.md)); **fixes → GitHub Releases + CHANGELOG**.
-- **Project announcement channel for non-security critical notices:** `[A30/A9: project announcement channel — TBD]` (finalized with community scaffolding A30 / feedback channel A9).
+- **Project announcement channel for non-security critical notices:** the repository's **GitHub Discussions → Announcements** category (see [SUPPORT.md](../SUPPORT.md)).
 - **Self-hosters → their own users:** adapt this guardian notice —
   > *"We're contacting you about a [security/technical] incident affecting [instance]. [What happened, in plain language.] [What data may be affected.] [What we've done.] [What you should do, if anything.] Contact: [operator contact]."*
 
