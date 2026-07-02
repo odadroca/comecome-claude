@@ -73,6 +73,8 @@ https://localhost/?page=login` → 200; confirm `schema_version` = HEAD.
 - **Rollback owner:** maintainer `odadroca` (sole operator). Decide within one review cycle of a failed
   prod smoke or a reported data-integrity issue.
 
+> Rollback is one step of a larger incident — see [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) for severity classification, breach disclosure, and post-incident review.
+
 ## 5. Post-promote
 - Set the GHCR package **public** if the quickstart image should be pullable (first publish is private).
 - Announce per the A29 growth matrix (S7); start the A24 metrics clock.
