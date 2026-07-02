@@ -21,6 +21,9 @@ to public `Come-come` (production) at release. Dates are ISO (YYYY-MM-DD).
   app-local clock (`date('c')`); regression test added (`A5(h)`).
 
 ### Added
+- **Support & feedback via GitHub Discussions (operational readiness, Launch Sprint 5, A9)** — new `SUPPORT.md` routes help/feedback to GitHub Discussions (Q&A/Ideas/Announcements), separate from `SECURITY.md` private vuln reports; `PRIVACY.md` now states explicitly that ComeCome collects **no usage telemetry** and never phones home.
+- **Incident response plan (operational readiness, Launch Sprint 5, A1)** — new `docs/INCIDENT-RESPONSE.md`: 3-tier severity (child-safety elevated), breach disclosure + GDPR 72h pt/en template, self-hoster incident guide, and post-incident review; cross-linked from SECURITY/README/RELEASE.
+- **Release & promotion runbook (packaging/release, Launch Sprint 4, A16)** — new `docs/RELEASE.md`: dev→public clean-snapshot promotion + tag→publish + backup-based rollback; plus a migration upgrade-path assertion in `tests/run.php` (row-count preservation across v1→v8).
 - **Chart.js self-hosted (security/supply-chain, Launch Sprint 3, A7)** — the charting library is no
   longer loaded from the jsDelivr CDN; the exact 4.4.0 build is vendored at `assets/js/chart.umd.min.js`
   (MIT; license at `assets/js/chart.js-LICENSE.txt`) and precached by the service worker. This removes the
