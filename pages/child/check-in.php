@@ -170,14 +170,18 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
 
 <script>
 const CHECKIN_MSG = {
-    appetite: <?php echo json_encode(t('checkin_pick_appetite')); ?>,
-    mood:     <?php echo json_encode(t('checkin_pick_mood')); ?>
+    appetite:   <?php echo json_encode(t('checkin_pick_appetite')); ?>,
+    mood:       <?php echo json_encode(t('checkin_pick_mood')); ?>,
+    medication: <?php echo json_encode(t('checkin_pick_medication')); ?>
 };
+// medication is required ONLY when its radios are actually rendered (show setting on
+// AND the child has active meds); otherwise the form carries a hidden medication=0.
+const CHECKIN_REQUIRED = <?php echo json_encode(($showMedication && count($medications) > 0) ? ['appetite', 'mood', 'medication'] : ['appetite', 'mood']); ?>;
 document.getElementById('checkInForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     // Validate required radio groups before any fetch
-    const miss = firstUncheckedRadioGroup(this, ['appetite', 'mood']);
+    const miss = firstUncheckedRadioGroup(this, CHECKIN_REQUIRED);
     if (miss) { reportFormError(CHECKIN_MSG[miss.name], miss.el); return; }
     clearFormError();
 
