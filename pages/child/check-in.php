@@ -207,9 +207,10 @@ document.getElementById('checkInForm').addEventListener('submit', function(e) {
             // Update streak for check-in too
             updateStreak();
 
-            // Confetti first, then modal
+            // Confetti first, then modal; announce for screen-reader users
             launchConfetti();
             vibrate([50, 100, 50]);
+            announceStatus(<?php echo json_encode(t('checkin_saved')); ?>);
 
             setTimeout(function() {
                 document.getElementById('successModal').showModal();

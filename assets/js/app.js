@@ -98,6 +98,7 @@ function initAutoSave() {
 
 // Vibration feedback for important actions
 function vibrate(pattern = 50) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // Respect accessibility
     if ('vibrate' in navigator) {
         navigator.vibrate(pattern);
     }
@@ -368,6 +369,43 @@ function clearFormError() {
     }
 }
 
+// ============================================================
+// POLITE ARIA-LIVE STATUS REGION
+// Screen-reader users perceive outcomes that are otherwise only
+// visual (confetti, modal). role="status" + aria-live="polite"
+// announces without interrupting.
+// ============================================================
+
+/**
+ * On DOMContentLoaded, inject a shared polite aria-live status region.
+ * sr-only keeps it visually hidden while remaining announced.
+ */
+function initStatusRegion() {
+    if (document.getElementById('ccStatus')) return; // already present
+    const region = document.createElement('div');
+    region.id = 'ccStatus';
+    region.className = 'sr-only';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+
+    const container = document.querySelector('main') || document.body;
+    container.appendChild(region);
+}
+
+/**
+ * Announce a status message via the polite aria-live region.
+ * Clears first so repeated identical messages re-announce.
+ * @param {string} message - Localized text to announce.
+ */
+function announceStatus(message) {
+    const region = document.getElementById('ccStatus');
+    if (!region) return;
+    region.textContent = '';
+    requestAnimationFrame(() => {
+        region.textContent = message;
+    });
+}
+
 /**
  * Find the first radio group (by name) that has no checked option.
  * @param {HTMLFormElement} form
@@ -388,6 +426,7 @@ function firstUncheckedRadioGroup(form, names) {
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     initFormErrorRegion();
+    initStatusRegion();
     initTheme();
     initTouchInteractions();
     initDialogs();
