@@ -324,7 +324,10 @@ function initOfflineBanner() {
 
 /**
  * On DOMContentLoaded, inject a shared aria-live error region at the top of
- * the first <form> on the page (or <main> as fallback). Reuses .alert.alert-error.
+ * <main> (the page content), falling back to the first <form>. Prefer <main>
+ * so the region is never placed inside a preceding overlay form (e.g. the A27
+ * privacy-note modal, which is a top-level sibling before .child-interface).
+ * Reuses .alert.alert-error.
  */
 function initFormErrorRegion() {
     if (document.getElementById('ccFormError')) return; // already present
@@ -335,7 +338,7 @@ function initFormErrorRegion() {
     region.setAttribute('aria-live', 'assertive');
     region.hidden = true;
 
-    const container = document.querySelector('form') || document.querySelector('main');
+    const container = document.querySelector('main') || document.querySelector('form');
     if (container) {
         container.insertBefore(region, container.firstChild);
     }
