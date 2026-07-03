@@ -317,9 +317,77 @@ function initOfflineBanner() {
 }
 
 // ============================================================
+// ACCESSIBLE FORM ERROR UTILITIES
+// Visible + aria-live announced + focused — fixes silent failures
+// ============================================================
+
+/**
+ * On DOMContentLoaded, inject a shared aria-live error region at the top of
+ * the first <form> on the page (or <main> as fallback). Reuses .alert.alert-error.
+ */
+function initFormErrorRegion() {
+    if (document.getElementById('ccFormError')) return; // already present
+    const region = document.createElement('div');
+    region.id = 'ccFormError';
+    region.className = 'alert alert-error';
+    region.setAttribute('role', 'alert');
+    region.setAttribute('aria-live', 'assertive');
+    region.hidden = true;
+
+    const container = document.querySelector('form') || document.querySelector('main');
+    if (container) {
+        container.insertBefore(region, container.firstChild);
+    }
+}
+
+/**
+ * Show a localized error message in the aria-live region and move focus to focusEl.
+ * @param {string} message - Localized error text to display.
+ * @param {Element|null} focusEl - Element to focus (e.g. first radio in group).
+ */
+function reportFormError(message, focusEl) {
+    const region = document.getElementById('ccFormError');
+    if (region) {
+        region.textContent = message;
+        region.hidden = false;
+    }
+    if (focusEl) {
+        focusEl.focus();
+        focusEl.scrollIntoView({ block: 'center' });
+    }
+}
+
+/**
+ * Clear the shared form error region.
+ */
+function clearFormError() {
+    const region = document.getElementById('ccFormError');
+    if (region) {
+        region.textContent = '';
+        region.hidden = true;
+    }
+}
+
+/**
+ * Find the first radio group (by name) that has no checked option.
+ * @param {HTMLFormElement} form
+ * @param {string[]} names - Radio group names to check in order.
+ * @returns {{ name: string, el: Element }|null} First missing group, or null.
+ */
+function firstUncheckedRadioGroup(form, names) {
+    for (const name of names) {
+        if (!form.querySelector(`[name="${name}"]:checked`)) {
+            return { name, el: form.querySelector(`[name="${name}"]`) };
+        }
+    }
+    return null;
+}
+
+// ============================================================
 // INIT EVERYTHING
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    initFormErrorRegion();
     initTheme();
     initTouchInteractions();
     initDialogs();

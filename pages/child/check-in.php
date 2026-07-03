@@ -53,7 +53,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
         </p>
         <?php endif; ?>
 
-        <form id="checkInForm" class="checkin-form">
+        <form id="checkInForm" class="checkin-form" novalidate>
             <!-- Appetite Level -->
             <section class="checkin-section">
                 <h3><?php echo t('how_hungry_today'); ?></h3>
@@ -169,8 +169,17 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
 </dialog>
 
 <script>
+const CHECKIN_MSG = {
+    appetite: <?php echo json_encode(t('checkin_pick_appetite')); ?>,
+    mood:     <?php echo json_encode(t('checkin_pick_mood')); ?>
+};
 document.getElementById('checkInForm').addEventListener('submit', function(e) {
     e.preventDefault();
+
+    // Validate required radio groups before any fetch
+    const miss = firstUncheckedRadioGroup(this, ['appetite', 'mood']);
+    if (miss) { reportFormError(CHECKIN_MSG[miss.name], miss.el); return; }
+    clearFormError();
 
     // Disable submit button to prevent double-tap
     const submitBtn = this.querySelector('button[type="submit"]');
