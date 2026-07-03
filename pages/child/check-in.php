@@ -66,7 +66,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                         <input type="radio" name="appetite" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && $checkIn['appetite_level'] == $i) ? 'checked' : ''; ?>
                                required>
-                        <div class="face-emoji"><?php echo $appetiteEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $appetiteEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('appetite_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
@@ -85,7 +85,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                         <input type="radio" name="mood" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && $checkIn['mood_level'] == $i) ? 'checked' : ''; ?>
                                required>
-                        <div class="face-emoji"><?php echo $moodEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $moodEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('mood_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
@@ -104,7 +104,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                     <label class="face-option">
                         <input type="radio" name="sleep_quality" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && isset($checkIn['sleep_quality']) && $checkIn['sleep_quality'] == $i) ? 'checked' : ''; ?>>
-                        <div class="face-emoji"><?php echo $sleepEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $sleepEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('sleep_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
