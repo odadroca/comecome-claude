@@ -92,3 +92,41 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '0'
+
+  a11y:
+    name: A11y scan (WCAG2AA, report-only)
+    runs-on: ubuntu-latest
+    # Non-blocking baseline: never gates the PR or blocks a merge.
+    # Authenticated pages (check-in, log-food, weight, guardian-settings) are NOT
+    # reached by this scan — they require a guardian or child session that pa11y-ci
+    # cannot establish via a simple action flow without a custom script. Those pages
+    # are covered by the human browser pass (A12 WCAG audit checklist).
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0 (Node 24)
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.3'
+          extensions: sodium, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: '20'
+      - name: Seed demo DB
+        run: COMECOME_DB_PATH=/tmp/a11y.db php scripts/demo-setup.php
+      - name: Boot PHP built-in server
+        run: |
+          COMECOME_DB_PATH=/tmp/a11y.db php -S 127.0.0.1:8080 &
+          # Wait until the server responds (up to 10 s).
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:8080/index.php?page=login > /dev/null && break
+            sleep 0.5
+          done
+      - name: pa11y-ci WCAG2AA scan
+        # Uses .pa11yci at repo root. Puppeteer (bundled with pa11y) downloads Chromium
+        # on first run; --no-sandbox is set in .pa11yci chromeLaunchConfig.
+        # Pages scanned: login page only (unauthenticated).
+        # NOT scanned (known gap — human browser pass): check-in, log-food, weight, guardian-settings.
+        run: npx --yes pa11y-ci

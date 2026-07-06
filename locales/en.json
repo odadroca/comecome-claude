@@ -127,6 +127,9 @@
   "any_notes": "Want to write something?",
   "notes_placeholder": "How was your day...",
   "checkin_saved": "Check-in saved! 👍",
+  "checkin_pick_appetite": "Tap a face for how hungry you are 🍽️",
+  "checkin_pick_mood": "Tap a face for how you feel 💛",
+  "checkin_pick_medication": "Choose whether you took your medicine 💊",
 
   "_ui_weight": "=== WEIGHT ===",
   "weight_tracking": "Weight Tracking",

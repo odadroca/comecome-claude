@@ -98,6 +98,7 @@ function initAutoSave() {
 
 // Vibration feedback for important actions
 function vibrate(pattern = 50) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // Respect accessibility
     if ('vibrate' in navigator) {
         navigator.vibrate(pattern);
     }
@@ -317,9 +318,118 @@ function initOfflineBanner() {
 }
 
 // ============================================================
+// ACCESSIBLE FORM ERROR UTILITIES
+// Visible + aria-live announced + focused — fixes silent failures
+// ============================================================
+
+/**
+ * On DOMContentLoaded, inject a shared aria-live error region at the top of
+ * <main> (the page content), falling back to the first <form>. Prefer <main>
+ * so the region is never placed inside a preceding overlay form (e.g. the A27
+ * privacy-note modal, which is a top-level sibling before .child-interface).
+ * Reuses .alert.alert-error.
+ */
+function initFormErrorRegion() {
+    if (document.getElementById('ccFormError')) return; // already present
+    const region = document.createElement('div');
+    region.id = 'ccFormError';
+    region.className = 'alert alert-error';
+    region.setAttribute('role', 'alert');
+    region.setAttribute('aria-live', 'assertive');
+    region.hidden = true;
+
+    const container = document.querySelector('main') || document.querySelector('form');
+    if (container) {
+        container.insertBefore(region, container.firstChild);
+    }
+}
+
+/**
+ * Show a localized error message in the aria-live region and move focus to focusEl.
+ * @param {string} message - Localized error text to display.
+ * @param {Element|null} focusEl - Element to focus (e.g. first radio in group).
+ */
+function reportFormError(message, focusEl) {
+    const region = document.getElementById('ccFormError');
+    if (region) {
+        region.textContent = message;
+        region.hidden = false;
+    }
+    if (focusEl) {
+        focusEl.focus();
+        focusEl.scrollIntoView({ block: 'center' });
+    }
+}
+
+/**
+ * Clear the shared form error region.
+ */
+function clearFormError() {
+    const region = document.getElementById('ccFormError');
+    if (region) {
+        region.textContent = '';
+        region.hidden = true;
+    }
+}
+
+// ============================================================
+// POLITE ARIA-LIVE STATUS REGION
+// Screen-reader users perceive outcomes that are otherwise only
+// visual (confetti, modal). role="status" + aria-live="polite"
+// announces without interrupting.
+// ============================================================
+
+/**
+ * On DOMContentLoaded, inject a shared polite aria-live status region.
+ * sr-only keeps it visually hidden while remaining announced.
+ */
+function initStatusRegion() {
+    if (document.getElementById('ccStatus')) return; // already present
+    const region = document.createElement('div');
+    region.id = 'ccStatus';
+    region.className = 'sr-only';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+
+    const container = document.querySelector('main') || document.body;
+    container.appendChild(region);
+}
+
+/**
+ * Announce a status message via the polite aria-live region.
+ * Clears first so repeated identical messages re-announce.
+ * @param {string} message - Localized text to announce.
+ */
+function announceStatus(message) {
+    const region = document.getElementById('ccStatus');
+    if (!region) return;
+    region.textContent = '';
+    requestAnimationFrame(() => {
+        region.textContent = message;
+    });
+}
+
+/**
+ * Find the first radio group (by name) that has no checked option.
+ * @param {HTMLFormElement} form
+ * @param {string[]} names - Radio group names to check in order.
+ * @returns {{ name: string, el: Element }|null} First missing group, or null.
+ */
+function firstUncheckedRadioGroup(form, names) {
+    for (const name of names) {
+        if (!form.querySelector(`[name="${name}"]:checked`)) {
+            return { name, el: form.querySelector(`[name="${name}"]`) };
+        }
+    }
+    return null;
+}
+
+// ============================================================
 // INIT EVERYTHING
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    initFormErrorRegion();
+    initStatusRegion();
     initTheme();
     initTouchInteractions();
     initDialogs();

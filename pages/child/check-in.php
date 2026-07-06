@@ -53,7 +53,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
         </p>
         <?php endif; ?>
 
-        <form id="checkInForm" class="checkin-form">
+        <form id="checkInForm" class="checkin-form" novalidate>
             <!-- Appetite Level -->
             <section class="checkin-section">
                 <h3><?php echo t('how_hungry_today'); ?></h3>
@@ -66,7 +66,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                         <input type="radio" name="appetite" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && $checkIn['appetite_level'] == $i) ? 'checked' : ''; ?>
                                required>
-                        <div class="face-emoji"><?php echo $appetiteEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $appetiteEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('appetite_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
@@ -85,7 +85,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                         <input type="radio" name="mood" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && $checkIn['mood_level'] == $i) ? 'checked' : ''; ?>
                                required>
-                        <div class="face-emoji"><?php echo $moodEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $moodEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('mood_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
@@ -104,7 +104,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
                     <label class="face-option">
                         <input type="radio" name="sleep_quality" value="<?php echo $i; ?>"
                                <?php echo ($checkIn && isset($checkIn['sleep_quality']) && $checkIn['sleep_quality'] == $i) ? 'checked' : ''; ?>>
-                        <div class="face-emoji"><?php echo $sleepEmojis[$i-1]; ?></div>
+                        <div class="face-emoji" aria-hidden="true"><?php echo $sleepEmojis[$i-1]; ?></div>
                         <div class="face-label"><?php echo t('sleep_' . $i); ?></div>
                     </label>
                     <?php endfor; ?>
@@ -169,8 +169,21 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
 </dialog>
 
 <script>
+const CHECKIN_MSG = {
+    appetite:   <?php echo json_encode(t('checkin_pick_appetite')); ?>,
+    mood:       <?php echo json_encode(t('checkin_pick_mood')); ?>,
+    medication: <?php echo json_encode(t('checkin_pick_medication')); ?>
+};
+// medication is required ONLY when its radios are actually rendered (show setting on
+// AND the child has active meds); otherwise the form carries a hidden medication=0.
+const CHECKIN_REQUIRED = <?php echo json_encode(($showMedication && count($medications) > 0) ? ['appetite', 'mood', 'medication'] : ['appetite', 'mood']); ?>;
 document.getElementById('checkInForm').addEventListener('submit', function(e) {
     e.preventDefault();
+
+    // Validate required radio groups before any fetch
+    const miss = firstUncheckedRadioGroup(this, CHECKIN_REQUIRED);
+    if (miss) { reportFormError(CHECKIN_MSG[miss.name], miss.el); return; }
+    clearFormError();
 
     // Disable submit button to prevent double-tap
     const submitBtn = this.querySelector('button[type="submit"]');
@@ -198,9 +211,10 @@ document.getElementById('checkInForm').addEventListener('submit', function(e) {
             // Update streak for check-in too
             updateStreak();
 
-            // Confetti first, then modal
+            // Confetti first, then modal; announce for screen-reader users
             launchConfetti();
             vibrate([50, 100, 50]);
+            announceStatus(<?php echo json_encode(t('checkin_saved')); ?>);
 
             setTimeout(function() {
                 document.getElementById('successModal').showModal();
