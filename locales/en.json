@@ -140,6 +140,7 @@
   "no_weight_data": "No weight data yet",
   "weight_change": "Change",
   "weight_enter_value": "Enter your weight 🌱",
+  "height_enter_value": "Enter a valid height 🌱",
 
   "_ui_growth": "=== GROWTH ===",
   "growth": "Growth",

@@ -185,6 +185,7 @@ document.getElementById('weightForm').addEventListener('submit', function(e) {
 // Sprint 6 (Growth page active): log weight then, if the optional height is
 // filled in, log it to api/height.php before celebrating. An empty or failing
 // height never blocks the weight save or the celebration (graceful degradation).
+const HEIGHT_MSG = <?php echo json_encode(t('height_enter_value')); ?>;
 document.getElementById('weightForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
@@ -195,6 +196,20 @@ document.getElementById('weightForm').addEventListener('submit', function(e) {
         return;
     }
     clearFormError();
+
+    // novalidate also disables the native min/max on the optional #height input,
+    // and logHeightThen() treats any api/height.php response as success — so an
+    // out-of-range height (e.g. 10 or 300) would be silently dropped while the
+    // page celebrates. Validate it here, only when the child actually entered one.
+    const heightInput = document.getElementById('height');
+    const heightRaw = heightInput ? heightInput.value : '';
+    if (heightRaw) {
+        const heightVal = parseFloat(heightRaw);
+        if (!isFinite(heightVal) || heightVal < 30 || heightVal > 220) {
+            reportFormError(HEIGHT_MSG, heightInput);
+            return;
+        }
+    }
 
     const submitBtn = this.querySelector('button[type="submit"]');
     const resetBtn = function() {
