@@ -69,6 +69,21 @@ function initDialogs() {
     }
 }
 
+/**
+ * A27 privacy-note modal upgrade.
+ * If the browser supports showModal(), remove the [open] attribute (which was
+ * set in PHP for the no-JS fallback) and reopen as a native modal — giving us
+ * a focus trap, Escape dismissal, top-layer stacking, and ::backdrop dimming.
+ * Escape-dismiss is intentional (informational, not a gate): if the child
+ * escapes without OK the ack is not recorded and the note reappears next visit.
+ */
+function initPrivacyNoteModal() {
+    const dialog = document.getElementById('privacyNoteModal');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    dialog.removeAttribute('open');
+    dialog.showModal();
+}
+
 // Auto-save forms (for check-ins)
 function initAutoSave() {
     const forms = document.querySelectorAll('[data-autosave]');
@@ -433,6 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initTouchInteractions();
     initDialogs();
+    initPrivacyNoteModal();
     initAutoSave();
     initFoodCardAnimations();
     initFaceScaleInteractions();

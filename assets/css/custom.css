@@ -1542,3 +1542,60 @@ dialog article header {
 .guardian-login-link:hover {
     opacity: 1;
 }
+
+/* ============================================================
+   A27 PRIVACY-NOTE MODAL — two-state accessible modal
+   All rules scoped to #privacyNoteModal — never bare dialog:modal
+   or dialog::backdrop (would restyle successModal on check-in/weight).
+   ============================================================ */
+
+/*
+ * No-JS / non-modal state: handled by the PHP inline styles on <dialog open>
+ * (position:fixed, inset:0, full-viewport rgba overlay, flex-centred card).
+ * This CSS rule mirrors those inline styles; it is not strictly needed (inline
+ * styles win) but documents intent and prevents any future generic-dialog rule
+ * from silently breaking the no-JS fallback.
+ */
+#privacyNoteModal[open]:not(:modal) {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    border: none;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/*
+ * showModal() / :modal state: drop the full-viewport/rgba/flex from the dialog
+ * so it becomes a transparent centering wrapper; the <article> inside retains
+ * its --cc-* card look in both states. !important is required here because
+ * these properties must override the PHP inline styles on the dialog element
+ * (CSS specificity alone cannot beat inline styles without !important).
+ * The ::backdrop rule below provides the dim layer.
+ */
+#privacyNoteModal:modal {
+    width: fit-content !important;
+    max-width: 90vw !important;
+    height: fit-content !important;
+    max-height: 90vh !important;
+    margin: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block !important;
+    overflow: auto;
+}
+
+/* Dim layer — only active when dialog is opened via showModal() */
+#privacyNoteModal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}

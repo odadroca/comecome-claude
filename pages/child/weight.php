@@ -41,7 +41,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
         <section class="weight-entry-section">
             <h2 style="text-align:center;"><?php echo t('enter_weight'); ?></h2>
             <p class="weight-encouragement"><?php echo t('weight_encouragement'); ?></p>
-            <form id="weightForm" class="weight-form">
+            <form id="weightForm" class="weight-form" novalidate>
                 <div class="weight-input-group">
                     <input type="number" id="weight" name="weight" step="0.1" min="1" max="200" placeholder="25.5" required>
                     <span class="weight-unit">kg</span>
@@ -138,11 +138,19 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
 
 <script src="assets/js/chart.umd.min.js"></script>
 <script>
+const WEIGHT_MSG = <?php echo json_encode(t('weight_enter_value')); ?>;
 <?php if (!$showPercentiles): ?>
 document.getElementById('weightForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const weight = document.getElementById('weight').value;
+    const weightVal = parseFloat(weight);
+    if (!weight || !isFinite(weightVal) || weightVal < 1 || weightVal > 200) {
+        reportFormError(WEIGHT_MSG, document.getElementById('weight'));
+        return;
+    }
+    clearFormError();
+
     const submitBtn = this.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
     submitBtn.textContent = '⏳';
@@ -177,10 +185,32 @@ document.getElementById('weightForm').addEventListener('submit', function(e) {
 // Sprint 6 (Growth page active): log weight then, if the optional height is
 // filled in, log it to api/height.php before celebrating. An empty or failing
 // height never blocks the weight save or the celebration (graceful degradation).
+const HEIGHT_MSG = <?php echo json_encode(t('height_enter_value')); ?>;
 document.getElementById('weightForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const weight = document.getElementById('weight').value;
+    const weightVal = parseFloat(weight);
+    if (!weight || !isFinite(weightVal) || weightVal < 1 || weightVal > 200) {
+        reportFormError(WEIGHT_MSG, document.getElementById('weight'));
+        return;
+    }
+    clearFormError();
+
+    // novalidate also disables the native min/max on the optional #height input,
+    // and logHeightThen() treats any api/height.php response as success — so an
+    // out-of-range height (e.g. 10 or 300) would be silently dropped while the
+    // page celebrates. Validate it here, only when the child actually entered one.
+    const heightInput = document.getElementById('height');
+    const heightRaw = heightInput ? heightInput.value : '';
+    if (heightRaw) {
+        const heightVal = parseFloat(heightRaw);
+        if (!isFinite(heightVal) || heightVal < 30 || heightVal > 220) {
+            reportFormError(HEIGHT_MSG, heightInput);
+            return;
+        }
+    }
+
     const submitBtn = this.querySelector('button[type="submit"]');
     const resetBtn = function() {
         submitBtn.disabled = false;
