@@ -41,7 +41,7 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
         <section class="weight-entry-section">
             <h2 style="text-align:center;"><?php echo t('enter_weight'); ?></h2>
             <p class="weight-encouragement"><?php echo t('weight_encouragement'); ?></p>
-            <form id="weightForm" class="weight-form">
+            <form id="weightForm" class="weight-form" novalidate>
                 <div class="weight-input-group">
                     <input type="number" id="weight" name="weight" step="0.1" min="1" max="200" placeholder="25.5" required>
                     <span class="weight-unit">kg</span>
@@ -138,11 +138,19 @@ if (isChild() && !childPrivacyNoteSeen((int) $user['id'])) {
 
 <script src="assets/js/chart.umd.min.js"></script>
 <script>
+const WEIGHT_MSG = <?php echo json_encode(t('weight_enter_value')); ?>;
 <?php if (!$showPercentiles): ?>
 document.getElementById('weightForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const weight = document.getElementById('weight').value;
+    const weightVal = parseFloat(weight);
+    if (!weight || !isFinite(weightVal) || weightVal < 1 || weightVal > 200) {
+        reportFormError(WEIGHT_MSG, document.getElementById('weight'));
+        return;
+    }
+    clearFormError();
+
     const submitBtn = this.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
     submitBtn.textContent = '⏳';
@@ -181,6 +189,13 @@ document.getElementById('weightForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const weight = document.getElementById('weight').value;
+    const weightVal = parseFloat(weight);
+    if (!weight || !isFinite(weightVal) || weightVal < 1 || weightVal > 200) {
+        reportFormError(WEIGHT_MSG, document.getElementById('weight'));
+        return;
+    }
+    clearFormError();
+
     const submitBtn = this.querySelector('button[type="submit"]');
     const resetBtn = function() {
         submitBtn.disabled = false;
